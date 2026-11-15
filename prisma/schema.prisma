@@ -1,0 +1,161 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum Role {
+  PEMOHON
+  APPROVER
+  ADMIN
+}
+
+enum BookingStatus {
+  DIAJUKAN
+  DISETUJUI
+  DITOLAK
+  DIBATALKAN
+}
+
+model User {
+  id             Int      @id @default(autoincrement())
+  name           String
+  email          String   @unique
+  passwordHash   String   @map("password_hash")
+  identityNumber String?  @map("identity_number")
+  unitName       String?  @map("unit_name")
+  phone          String?
+  role           Role     @default(PEMOHON)
+  isActive       Boolean  @default(true) @map("is_active")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  bookings     Booking[]          @relation("Requester")
+  decisions    Booking[]          @relation("Decider")
+  statusLogs   BookingStatusLog[]
+  blockedSlots BlockedSlot[]
+
+  @@map("users")
+}
+
+model FacilityCategory {
+  id         Int        @id @default(autoincrement())
+  name       String     @unique
+  facilities Facility[]
+
+  @@map("facility_categories")
+}
+
+model Facility {
+  id                 Int      @id @default(autoincrement())
+  categoryId         Int      @map("category_id")
+  name               String
+  building           String
+  locationDetail     String?  @map("location_detail")
+  capacity           Int
+  description        String?
+  usageRules         String?  @map("usage_rules")
+  openTime           String   @db.VarChar(5) @map("open_time")
+  closeTime          String   @db.VarChar(5) @map("close_time")
+  maxDurationMinutes Int      @map("max_duration_minutes")
+  isActive           Boolean  @default(true) @map("is_active")
+  createdAt          DateTime @default(now()) @map("created_at")
+  updatedAt          DateTime @updatedAt @map("updated_at")
+
+  category     FacilityCategory @relation(fields: [categoryId], references: [id])
+  photos       FacilityPhoto[]
+  bookings     Booking[]
+  blockedSlots BlockedSlot[]
+
+  @@map("facilities")
+}
+
+model FacilityPhoto {
+  id         Int     @id @default(autoincrement())
+  facilityId Int     @map("facility_id")
+  filePath   String  @map("file_path")
+  isPrimary  Boolean @default(false) @map("is_primary")
+
+  facility Facility @relation(fields: [facilityId], references: [id], onDelete: Cascade)
+
+  @@map("facility_photos")
+}
+
+model Booking {
+  id            Int           @id @default(autoincrement())
+  userId        Int           @map("user_id")
+  facilityId    Int           @map("facility_id")
+  bookingDate   DateTime      @db.Date @map("booking_date")
+  startTime     String        @db.VarChar(5) @map("start_time")
+  endTime       String        @db.VarChar(5) @map("end_time")
+  eventName     String        @map("event_name")
+  purpose       String
+  participants  Int
+  contactPhone  String        @map("contact_phone")
+  status        BookingStatus @default(DIAJUKAN)
+  decidedById   Int?          @map("decided_by")
+  decidedAt     DateTime?     @map("decided_at")
+  decisionNote  String?       @map("decision_note")
+  createdAt     DateTime      @default(now()) @map("created_at")
+  updatedAt     DateTime      @updatedAt @map("updated_at")
+
+  user        User               @relation("Requester", fields: [userId], references: [id])
+  decidedBy   User?              @relation("Decider", fields: [decidedById], references: [id])
+  facility    Facility           @relation(fields: [facilityId], references: [id])
+  statusLogs  BookingStatusLog[]
+  attachments Attachment[]
+
+  @@index([facilityId, bookingDate, status])
+  @@index([userId, status])
+  @@map("bookings")
+}
+
+model BookingStatusLog {
+  id         Int            @id @default(autoincrement())
+  bookingId  Int            @map("booking_id")
+  fromStatus BookingStatus? @map("from_status")
+  toStatus   BookingStatus  @map("to_status")
+  changedBy  Int            @map("changed_by")
+  note       String?
+  createdAt  DateTime       @default(now()) @map("created_at")
+
+  booking Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [changedBy], references: [id])
+
+  @@map("booking_status_logs")
+}
+
+model BlockedSlot {
+  id         Int      @id @default(autoincrement())
+  facilityId Int      @map("facility_id")
+  blockDate  DateTime @db.Date @map("block_date")
+  startTime  String   @db.VarChar(5) @map("start_time")
+  endTime    String   @db.VarChar(5) @map("end_time")
+  reason     String
+  createdBy  Int      @map("created_by")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  facility Facility @relation(fields: [facilityId], references: [id], onDelete: Cascade)
+  user     User     @relation(fields: [createdBy], references: [id])
+
+  @@index([facilityId, blockDate])
+  @@map("blocked_slots")
+}
+
+model Attachment {
+  id         Int      @id @default(autoincrement())
+  bookingId  Int      @map("booking_id")
+  fileName   String   @map("file_name")
+  filePath   String   @map("file_path")
+  mimeType   String   @map("mime_type")
+  fileSize   Int      @map("file_size")
+  uploadedAt DateTime @default(now()) @map("uploaded_at")
+
+  booking Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+
+  @@map("attachments")
+}

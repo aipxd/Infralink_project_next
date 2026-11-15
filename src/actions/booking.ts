@@ -1,0 +1,161 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { prisma } from "@/lib/db";
+import { requireAuth } from "@/lib/rbac";
+import { bookingSchema } from "@/lib/validators";
+import { validateBookingRules } from "@/lib/booking-rules";
+
+export async function createBooking(formData: unknown) {
+  const user = await requireAuth();
+  const parsed = bookingSchema.safeParse(formData);
+
+  if (!parsed.success) {
+    return {
+      success: false,
+      error: parsed.error.errors[0]?.message || "Input pengajuan tidak valid",
+    };
+  }
+
+  const {
+    facilityId,
+    bookingDate,
+    startTime,
+    endTime,
+    eventName,
+    purpose,
+    participants,
+    contactPhone,
+  } = parsed.data;
+
+  try {
+    const facility = await prisma.facility.findUnique({
+      where: { id: facilityId },
+    });
+
+    if (!facility || !facility.isActive) {
+      return { success: false, error: "Fasilitas tidak tersedia atau tidak aktif" };
+    }
+
+    // Validasi aturan bisnis BR-05 sd BR-09
+    const ruleErrors = validateBookingRules(
+      { bookingDate, startTime, endTime, participants },
+      facility
+    );
+
+    if (ruleErrors.length > 0) {
+      return { success: false, error: ruleErrors[0].message };
+    }
+
+    // Eksekusi dalam transaksi dengan row locking fasilitas (BR-03 & 11.4)
+    const booking = await prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM facilities WHERE id = ${facilityId} FOR UPDATE`;
+
+      const conflicts = await tx.$queryRaw<{ count: bigint }[]>`
+        SELECT COUNT(*) as count FROM (
+          SELECT 1 FROM bookings
+          WHERE facility_id = ${facilityId}
+            AND booking_date = ${bookingDate}::date
+            AND status = 'DISETUJUI'
+            AND start_time < ${endTime}
+            AND end_time > ${startTime}
+          UNION ALL
+          SELECT 1 FROM blocked_slots
+          WHERE facility_id = ${facilityId}
+            AND block_date = ${bookingDate}::date
+            AND start_time < ${endTime}
+            AND end_time > ${startTime}
+        ) AS conflicts
+      `;
+
+      if (Number(conflicts[0].count) > 0) {
+        throw new Error("Jadwal fasilitas telah terisi atau diblokir pada rentang waktu ini");
+      }
+
+      const newBooking = await tx.booking.create({
+        data: {
+          userId: user.id,
+          facilityId,
+          bookingDate: new Date(bookingDate),
+          startTime,
+          endTime,
+          eventName,
+          purpose,
+          participants,
+          contactPhone,
+          status: "DIAJUKAN",
+        },
+      });
+
+      // Tulis log status
+      await tx.bookingStatusLog.create({
+        data: {
+          bookingId: newBooking.id,
+          fromStatus: null,
+          toStatus: "DIAJUKAN",
+          changedBy: user.id,
+          note: "Pengajuan peminjaman dibuat oleh pemohon",
+        },
+      });
+
+      return newBooking;
+    });
+
+    revalidatePath("/bookings/mine");
+    revalidatePath(`/facilities/${facilityId}`);
+
+    return { success: true, bookingId: booking.id };
+  } catch (error: any) {
+    return { success: false, error: error.message || "Gagal membuat pengajuan peminjaman" };
+  }
+}
+
+export async function cancelBooking(bookingId: number) {
+  const user = await requireAuth();
+
+  try {
+    const booking = await prisma.booking.findUnique({
+      where: { id: bookingId },
+    });
+
+    if (!booking) {
+      return { success: false, error: "Peminjaman tidak ditemukan" };
+    }
+
+    // BR-10: Pemohon hanya bisa membatalkan pengajuan berstatus Diajukan miliknya
+    if (booking.userId !== user.id && user.role !== "ADMIN") {
+      return { success: false, error: "Anda tidak berhak membatalkan pengajuan ini" };
+    }
+
+    if (booking.status !== "DIAJUKAN") {
+      return {
+        success: false,
+        error: "Hanya pengajuan berstatus 'Diajukan' yang dapat dibatalkan",
+      };
+    }
+
+    await prisma.$transaction(async (tx) => {
+      await tx.booking.update({
+        where: { id: bookingId },
+        data: { status: "DIBATALKAN" },
+      });
+
+      await tx.bookingStatusLog.create({
+        data: {
+          bookingId,
+          fromStatus: "DIAJUKAN",
+          toStatus: "DIBATALKAN",
+          changedBy: user.id,
+          note: "Dibatalkan oleh pemohon",
+        },
+      });
+    });
+
+    revalidatePath("/bookings/mine");
+    revalidatePath(`/bookings/${bookingId}`);
+
+    return { success: true };
+  } catch (error: any) {
+    return { success: false, error: error.message || "Gagal membatalkan pengajuan" };
+  }
+}
