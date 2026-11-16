@@ -65,18 +65,20 @@ export function ApprovalActionButtons({
           setNote("");
           setApproveOpen(true);
         }}
+        className="bg-emerald-500 hover:bg-emerald-700"
       >
-        Setujui
+        Setuju
       </Button>
 
       <Button
-        variant="danger"
+        variant="secondary"
         size="sm"
         onClick={() => {
           setError(null);
           setNote("");
           setRejectOpen(true);
         }}
+        className="bg-red-600 hover:bg-red-700"
       >
         Tolak
       </Button>

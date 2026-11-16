@@ -5,10 +5,11 @@ import { prisma } from "@/lib/db";
 import { requireAuth } from "@/lib/rbac";
 import { bookingSchema } from "@/lib/validators";
 import { validateBookingRules } from "@/lib/booking-rules";
+import { uploadAttachment } from "@/lib/storage";
 
-export async function createBooking(formData: unknown) {
+export async function createBooking(formData: FormData) {
   const user = await requireAuth();
-  const parsed = bookingSchema.safeParse(formData);
+  const parsed = bookingSchema.safeParse(Object.fromEntries(formData.entries()));
 
   if (!parsed.success) {
     return {
@@ -16,6 +17,21 @@ export async function createBooking(formData: unknown) {
       error: parsed.error.errors[0]?.message || "Input pengajuan tidak valid",
     };
   }
+
+  // [BARU] Validasi dokumen lampiran (opsional) sebelum menyentuh database
+  const file = formData.get("document") as File | null;
+  const document = 
+    file && typeof file === "object" && typeof file.size === "number" && file.size > 0
+      ? file
+      : null;
+
+  if (!document) {
+    return { success: false, error: "Dokumen lampiran wajib diunggah." };
+  }
+  if (document.size > 5 * 1024 * 1024)
+    return { success: false, error: "Ukuran dokumen pendukung maksimal 5 MB." };
+  if (!["application/pdf", "image/jpeg", "image/png"].includes(document.type))
+    return { success: false, error: "Dokumen hanya boleh berformat PDF, JPG, JPEG, atau PNG." };
 
   const {
     facilityId,
@@ -100,6 +116,18 @@ export async function createBooking(formData: unknown) {
 
       return newBooking;
     });
+
+    // Upload dokumen setelah transaksi selesai (lock fasilitas sudah lepas)
+    try {
+      const up = await uploadAttachment(document, booking.id);
+      await prisma.attachment.create({
+        data: { bookingId: booking.id, ...up },
+      });
+    } catch (e: any) {
+      // Rollback manual: hapus pengajuan (status log ikut terhapus via cascade)
+      await prisma.booking.delete({ where: { id: booking.id } });
+      return { success: false, error: e.message || "Gagal mengunggah dokumen." };
+    }
 
     revalidatePath("/bookings/mine");
     revalidatePath(`/facilities/${facilityId}`);

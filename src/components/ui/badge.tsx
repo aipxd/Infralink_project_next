@@ -29,7 +29,7 @@ export function Badge({ status, children, className = "" }: BadgeProps) {
       label = label || "Dibatalkan";
       break;
     case "BLOCKED":
-      badgeStyle = "bg-slate-700 text-white border-slate-600";
+      badgeStyle = "bg-slate-100 text-slate-400 border-slate-400";
       label = label || "Diblokir";
       break;
     case "AVAILABLE":

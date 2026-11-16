@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/db";
 import { requireRole } from "@/lib/rbac";
-import { Card, CardHeader, CardContent } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Table, TableHead, TableHeader, TableBody, TableRow, TableCell } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -41,14 +41,14 @@ export default async function AdminFacilitiesPage() {
         <CardContent className="p-0">
           <Table>
             <TableHead>
-              <TableRow>
-                <TableHeader>Nama Fasilitas</TableHeader>
-                <TableHeader>Kategori</TableHeader>
-                <TableHeader>Gedung / Lokasi</TableHeader>
-                <TableHeader>Kapasitas</TableHeader>
-                <TableHeader>Jam Operasional</TableHeader>
-                <TableHeader>Status</TableHeader>
-                <TableHeader className="text-right">Aksi</TableHeader>
+              <TableRow className="bg-linear-to-r from-brand-primary to-brand-green text-white">
+                <TableHeader className="text-center">Nama Fasilitas</TableHeader>
+                <TableHeader className="text-center">Kategori</TableHeader>
+                <TableHeader className="text-center">Gedung / Lokasi</TableHeader>
+                <TableHeader className="text-center">Kapasitas</TableHeader>
+                <TableHeader className="text-center">Jam Operasional</TableHeader>
+                <TableHeader className="text-center">Status</TableHeader>
+                <TableHeader className="text-center">Aksi</TableHeader>
               </TableRow>
             </TableHead>
             <TableBody>
@@ -82,7 +82,7 @@ export default async function AdminFacilitiesPage() {
                             type="submit"
                             variant="ghost"
                             size="sm"
-                            className="text-xs"
+                            className="text-xs lg:min-w-24"
                           >
                             {f.isActive ? "Nonaktifkan" : "Aktifkan"}
                           </Button>

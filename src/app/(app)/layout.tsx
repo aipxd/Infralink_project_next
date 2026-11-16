@@ -18,7 +18,7 @@ import {
   X,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import Image from "next/legacy/image";
+import Image from "next/image";
 
 export default function AppLayout({
   children,
@@ -76,7 +76,7 @@ export default function AppLayout({
     /* 1. Ubah min-h-screen menjadi h-screen dan tambahkan overflow-hidden */
     <div className="h-screen bg-slate-50 flex flex-col md:flex-row overflow-hidden">
       {/* Mobile Top Header */}
-      <div className="md:hidden bg-white px-4 py-1 flex items-center justify-between sticky top-0 z-40 shrink-0">
+      <div className="md:hidden shadow-lg bg-white px-4 py-1 flex items-center justify-between sticky top-0 z-40 shrink-0">
         <Link href="/" className="flex items-center">
           <div className="w-15 h-15 text-white flex items-center justify-center font-bold">
             <Image src="/infralinkIcon.webp" alt="Infralink" width={32} height={32}/>
@@ -94,7 +94,7 @@ export default function AppLayout({
       {/* Sidebar Navigation */}
       <aside
         /* 2. Ubah md:static menjadi md:sticky md:top-0 md:h-screen */
-        className={`fixed md:sticky md:top-0 md:h-screen max-h-screen inset-y-0 left-0 z-50 w-64 bg-white border-r border-slate-200 flex flex-col transition-transform duration-200 ease-in-out md:translate-x-0 ${
+        className={`fixed shadow-lg md:sticky md:top-0 md:h-screen max-h-screen inset-y-0 left-0 z-50 w-64 bg-white border-r border-slate-200 flex flex-col transition-transform duration-200 ease-in-out md:translate-x-0 ${
           mobileMenuOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
@@ -127,11 +127,11 @@ export default function AppLayout({
                   onClick={() => setMobileMenuOpen(false)}
                   className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors ${
                     isActive
-                      ? "bg-[var(--color-surface)] text-[var(--color-brand-primary)] font-semibold"
+                      ? "bg-linear-to-r from-brand-primary to-brand-green text-white font-semibold"
                       : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
                   }`}
                 >
-                  <Icon className={`w-4 h-4 ${isActive ? "text-[var(--color-brand-primary)]" : "text-slate-400"}`} />
+                  <Icon className={`w-4 h-4 ${isActive ? "text-white" : "text-slate-400"}`} />
                   {item.name}
                 </Link>
               );

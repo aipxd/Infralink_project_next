@@ -36,6 +36,8 @@ export function BookingForm({
   const router = useRouter();
   const [serverError, setServerError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [attachment, setAttachment] = useState<File | null>(null);
+  const [fileError, setFileError] = useState<string | null>(null);
 
   const {
     register,
@@ -52,11 +54,20 @@ export function BookingForm({
   });
 
   const onSubmit = async (data: BookingInput) => {
+    if (!attachment) {
+      setFileError("Dokumen lampiran wajib diunggah.");
+      return;
+    }
     try {
       setLoading(true);
       setServerError(null);
 
-      const res = await createBooking(data);
+      const fd = new FormData();
+      Object.entries(data).forEach(([k, v]) => fd.append(k, String(v)));
+      fd.append("document", attachment);
+      
+      console.log("FORM fd:", [...fd.entries()].map(([k, v]) => [k, v instanceof File ? `File(${v.name}, ${v.size})` : v]));
+      const res = await createBooking(fd);
 
       if (!res.success) {
         setServerError(res.error || "Gagal membuat pengajuan.");
@@ -65,9 +76,26 @@ export function BookingForm({
       }
     } catch (err: any) {
       setServerError("Terjadi kendala sistem saat memproses form.");
+      console.log("error: ", serverError)
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0] ?? null;
+    setFileError(null);
+    setAttachment(null);
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) {
+      setFileError("Ukuran dokumen pendukung maksimal 5 MB!");
+      return;
+    }
+    if (!["application/pdf", "image/jpeg", "image/png"].includes(file.type)) {
+      setFileError("Dokumen hanya boleh berformat PDF, JPG/JPEG, atau PNG!");
+      return;
+    }
+    setAttachment(file);
   };
 
   return (
@@ -137,6 +165,16 @@ export function BookingForm({
               error={errors.contactPhone?.message}
             />
           </div>
+
+          <Input 
+            id="document"
+            label="Dokumen Lampiran (Surat Pengantar / Surat Peminjaman)"
+            type="file"
+            accept=".pdf, .jpg, .jpeg, .png"
+            onChange={handleFileChange}
+            error={fileError ?? undefined}
+            helperText="Wajib diunggah. Format: PDF, JPG, atau PNG (maksimal 5 MB)."
+          />
 
           <div className="pt-2 flex justify-end gap-3">
             <Button

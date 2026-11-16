@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/db";
 import { requireRole } from "@/lib/rbac";
+import { uploadFacilityPhoto, deleteFile } from "@/lib/storage";
 import {
   facilitySchema,
   categorySchema,
@@ -76,6 +77,47 @@ export async function updateFacility(id: number, formData: unknown) {
     return { success: true, facility };
   } catch (err: any) {
     return { success: false, error: err.message || "Gagal memperbarui fasilitas" };
+  }
+}
+
+export async function setFacilityPhoto(facilityId: number, formData: FormData) {
+  await requireRole(["ADMIN"]);
+
+  const file = formData.get("photo") as File | null;
+  if (!file || typeof file.size !== "number" || file.size === 0) {
+    return { success: false, error: "Foto fasilitas tidak ditemukan." };
+  }
+  if (file.size > 5 * 1024 * 1024) {
+    return { success: false, error: "Ukuran foto maksimal 5 MB." };
+  }
+  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+    return { success: false, error: "Foto hanya boleh berformat JPG, PNG, atau WEBP." };
+  }
+
+  try {
+    const url = await uploadFacilityPhoto(file, facilityId);
+    const oldPhotos = await prisma.facilityPhoto.findMany({ where: { facilityId } });
+
+    // Satu foto utama per fasilitas: ganti yang lama dengan yang baru
+    await prisma.$transaction([
+      prisma.facilityPhoto.deleteMany({ where: { facilityId } }),
+      prisma.facilityPhoto.create({
+        data: { facilityId, filePath: url, isPrimary: true },
+      }),
+    ]);
+
+    // Hapus file lama dari storage (best effort)
+    for (const p of oldPhotos) {
+      const path = p.filePath.split("/facility-photos/")[1];
+      if (path) await deleteFile("facility-photos", path).catch(() => {});
+    }
+
+    revalidatePath("/");
+    revalidatePath("/admin/facilities");
+    revalidatePath(`/facilities/${facilityId}`);
+    return { success: true };
+  } catch (err: any) {
+    return { success: false, error: err.message || "Gagal mengunggah foto fasilitas" };
   }
 }
 

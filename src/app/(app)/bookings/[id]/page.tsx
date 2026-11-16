@@ -141,6 +141,35 @@ export default async function BookingDetailPage({
                   </div>
                 </div>
               </div>
+
+              {booking.attachments.length > 0 && (
+                <div className="pt-2">
+                  <h4 className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">
+                    Dokumen Lampiran
+                  </h4>
+                  <div className="space-y-2">
+                    {booking.attachments.map((a) => (
+                      <div
+                        key={a.id}
+                        className="flex items-center justify-between p-3 rounded-lg bg-slate-50 border border-slate-100"
+                      >
+                        <div className="flex items-center gap-2 text-sm min-w-0">
+                          <FileText className="w-4 h-4 text-slate-400 shrink-0"/>
+                          <span className="font-medium text-slate-800 truncate">{a.fileName}</span>
+                          <span className="text-xs text-slate-400 shrink-0">
+                            ({(a.fileSize / 1024).toFixed(1)} KB)
+                          </span>
+                        </div>
+                        <a 
+                          href={`/api/attachments/${a.id}`} 
+                          className="text-xs font-semibold text-[var(--color-brand-primary)] hover:underline shrink-0 ml-3">
+                          Unduh
+                        </a>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
             </CardContent>
           </Card>
 

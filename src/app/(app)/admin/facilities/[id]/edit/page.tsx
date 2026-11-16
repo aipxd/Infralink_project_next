@@ -14,7 +14,10 @@ export default async function EditFacilityPage({
   if (isNaN(fid)) notFound();
 
   const [facility, categories] = await Promise.all([
-    prisma.facility.findUnique({ where: { id: fid } }),
+    prisma.facility.findUnique({
+      where: { id: fid },
+      include: { photos: { orderBy: { isPrimary: "desc" }, take: 1 } },
+    }),
     prisma.facilityCategory.findMany({ orderBy: { name: "asc" } }),
   ]);
 
@@ -22,7 +25,11 @@ export default async function EditFacilityPage({
 
   return (
     <div className="space-y-6">
-      <FacilityForm categories={categories} initialData={facility} />
+      <FacilityForm
+        categories={categories}
+        initialData={facility}
+        currentPhotoUrl={facility.photos[0]?.filePath}
+      />
     </div>
   );
 }

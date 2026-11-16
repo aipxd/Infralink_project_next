@@ -74,10 +74,10 @@ export async function uploadAttachment(
 /**
  * Get a signed URL for a private attachment
  */
-export async function getAttachmentUrl(filePath: string): Promise<string> {
+export async function getAttachmentUrl(filePath: string, downloadName?: string): Promise<string> {
   const { data, error } = await supabase.storage
     .from(ATTACHMENTS_BUCKET)
-    .createSignedUrl(filePath, 60); // 60 seconds
+    .createSignedUrl(filePath, 60, downloadName? { download: downloadName } : undefined); // 60 seconds
 
   if (error) throw new Error(`Gagal membuat signed URL: ${error.message}`);
   return data.signedUrl;

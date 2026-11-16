@@ -48,7 +48,7 @@ export default async function ApprovalsPage({
       </div>
 
       {/* Filter Fasilitas */}
-      <div className="flex gap-2 overflow-x-auto pb-1">
+      <div className="flex gap-2 pb-1">
         <Link href="/approvals">
           <Button variant={!fid ? "primary" : "outline"} size="sm">
             Semua Fasilitas
@@ -72,7 +72,7 @@ export default async function ApprovalsPage({
       ) : (
         <div className="grid grid-cols-1 gap-4">
           {pendingBookings.map((b) => (
-            <Card key={b.id} className="border-l-4 border-l-amber-400">
+            <Card key={b.id} className="border-l-4 border-l-brand-green">
               <CardContent className="p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                 <div className="space-y-2 flex-1">
                   <div className="flex items-center gap-2">

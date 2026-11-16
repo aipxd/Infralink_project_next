@@ -40,6 +40,7 @@ async function CatalogContent({
       },
       include: {
         category: true,
+        photos: { orderBy: { isPrimary: "desc" }, take: 1 },
       },
       orderBy: { name: "asc" },
     }),
@@ -116,9 +117,17 @@ async function CatalogContent({
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {facilities.map((f) => (
             <Card key={f.id} className="flex flex-col hover:shadow-md transition-shadow">
-              <div className="h-40 bg-slate-100 border-b border-slate-100 flex items-center justify-center text-slate-300 relative">
-                <Building2 className="w-12 h-12" />
-                <div className="absolute top-3 right-3">
+              <div className="h-40 bg-slate-100 border-b border-slate-100 flex items-center justify-center text-slate-300 relative overflow-hidden">
+                {f.photos[0] ? (
+                  <img
+                    src={f.photos[0].filePath}
+                    alt={f.name}
+                    className="absolute inset-0 w-full h-full object-cover"
+                  />
+                ) : (
+                  <Building2 className="w-12 h-12" />
+                )}
+                <div className="absolute top-3 right-3 z-10">
                   <Badge status="AVAILABLE">{f.category.name}</Badge>
                 </div>
               </div>
