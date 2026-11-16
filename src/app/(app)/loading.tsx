@@ -1,7 +1,9 @@
+import { LoadingIndicator } from "@/components/application/loading-indicator/loading-indicator";
+
 export default function Loading() {
   return(
-    <div className="bg-amber-200 flex justify-center items-center min-h-100">
-        <p>Loading...</p>
+    <div className="min-h-screen flex justify-center">
+        <LoadingIndicator type="dot-circle" label="Memuat..."/>
     </div>
     )
 }

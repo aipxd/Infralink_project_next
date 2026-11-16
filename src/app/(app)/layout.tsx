@@ -18,6 +18,7 @@ import {
   X,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import Image from "next/legacy/image";
 
 export default function AppLayout({
   children,
@@ -72,14 +73,15 @@ export default function AppLayout({
   ];
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col md:flex-row">
+    /* 1. Ubah min-h-screen menjadi h-screen dan tambahkan overflow-hidden */
+    <div className="h-screen bg-slate-50 flex flex-col md:flex-row overflow-hidden">
       {/* Mobile Top Header */}
-      <div className="md:hidden bg-white border-b border-slate-200 px-4 py-3 flex items-center justify-between sticky top-0 z-40">
-        <Link href="/" className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-lg bg-[var(--color-brand-primary)] text-white flex items-center justify-center font-bold">
-            <Building2 className="w-5 h-5" />
+      <div className="md:hidden bg-white px-4 py-1 flex items-center justify-between sticky top-0 z-40 shrink-0">
+        <Link href="/" className="flex items-center">
+          <div className="w-15 h-15 text-white flex items-center justify-center font-bold">
+            <Image src="/infralinkIcon.webp" alt="Infralink" width={32} height={32}/>
           </div>
-          <span className="font-bold text-lg text-[var(--color-brand-dark)]">Infralink</span>
+          <span className="font-bold text-xl bg-linear-to-r from-brand-primary to-brand-green bg-clip-text text-transparent">Infralink</span>
         </Link>
         <button
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
@@ -91,19 +93,22 @@ export default function AppLayout({
 
       {/* Sidebar Navigation */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 w-64 bg-white border-r border-slate-200 flex flex-col transition-transform duration-200 ease-in-out md:static md:translate-x-0 ${
+        /* 2. Ubah md:static menjadi md:sticky md:top-0 md:h-screen */
+        className={`fixed md:sticky md:top-0 md:h-screen max-h-screen inset-y-0 left-0 z-50 w-64 bg-white border-r border-slate-200 flex flex-col transition-transform duration-200 ease-in-out md:translate-x-0 ${
           mobileMenuOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
-        <div className="p-5 border-b border-slate-100 flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-[var(--color-brand-primary)] text-white flex items-center justify-center shadow-xs">
-            <Building2 className="w-5 h-5" />
+        <Link href="/">
+          <div className="p-5 border-b border-slate-100 flex items-center gap-3">
+            <div className="h-5 text-white flex items-center justify-center">
+              <Image src="/infralinkIcon.webp" alt="Infralink Icon" width={32} height={32}/>
+            </div>
+            <div>
+              <span className="font-bold text-xl bg-linear-to-r from-brand-primary to-brand-green bg-clip-text text-transparent">Infralink</span>
+              <p className="text-xs text-slate-400">Peminjaman Kampus</p>
+            </div>
           </div>
-          <div>
-            <h1 className="font-bold text-lg text-[var(--color-brand-dark)] leading-tight">Infralink</h1>
-            <p className="text-xs text-slate-400">Peminjaman Kampus</p>
-          </div>
-        </div>
+        </Link>
 
         <nav className="flex-1 p-4 space-y-1 overflow-y-auto">
           {navigation
@@ -146,7 +151,7 @@ export default function AppLayout({
           </div>
           <button
             onClick={() => signOut({ callbackUrl: "/login" })}
-            className="w-full flex items-center justify-center gap-2 px-3 py-2 text-xs font-medium text-red-600 bg-red-50 hover:bg-red-100 rounded-lg transition-colors"
+            className="w-full flex items-center justify-center gap-2 px-3 py-2 text-xs font-medium border border-gray-500 hover:bg-gray-200 rounded-lg transition-colors"
           >
             <LogOut className="w-3.5 h-3.5" />
             Keluar Akun
@@ -155,7 +160,8 @@ export default function AppLayout({
       </aside>
 
       {/* Main Content Area */}
-      <main className="flex-1 flex flex-col min-w-0 overflow-y-auto min-h-screen">
+      {/* 3. Ubah min-h-screen pada main menjadi h-full */}
+      <main className="flex-1 flex flex-col min-w-0 overflow-y-auto h-full">
         <div className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">{children}</div>
       </main>
     </div>

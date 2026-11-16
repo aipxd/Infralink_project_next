@@ -37,13 +37,16 @@ export function Badge({ status, children, className = "" }: BadgeProps) {
       label = label || "Tersedia";
       break;
     case "ADMIN":
-      badgeStyle = "bg-purple-100 text-purple-800 border-purple-300";
+      badgeStyle = "bg-amber-100 text-amber-600 border-amber-300";
+      label = "ADMIN"
       break;
     case "APPROVER":
-      badgeStyle = "bg-blue-100 text-blue-800 border-blue-300";
+      badgeStyle = "bg-sky-100 text-sky-600 border-sky-300";
+      label = "APPROVER"
       break;
     case "PEMOHON":
-      badgeStyle = "bg-teal-50 text-teal-700 border-teal-200";
+      badgeStyle = "bg-emerald-100 text-emerald-600 border-emerald-300";
+      label = "PEMOHON"
       break;
   }
 

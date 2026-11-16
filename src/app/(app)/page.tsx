@@ -8,7 +8,6 @@ import { Button } from "@/components/ui/button";
 import { Building2, Users, Clock, MapPin, Search } from "lucide-react";
 import Loading from "./loading";
 
-// 1. Pindahkan logika utama halaman (autentikasi & database query) ke komponen ini
 async function CatalogContent({
   searchParams,
 }: {
@@ -52,30 +51,42 @@ async function CatalogContent({
   return (
     <div className="space-y-6">
       {/* Banner / Title */}
-      <div className="bg-brand-primary rounded-2xl p-6 sm:p-8 text-white shadow-sm">
-        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">
-          Katalog Fasilitas Kampus
-        </h1>
-        <p className="text-teal-100 text-sm mt-1 max-w-2xl">
-          Temukan dan ajukan peminjaman ruang kelas, aula, laboratorium, dan lapangan dengan mudah secara transparan.
-        </p>
+      <div className="relative overflow-hidden bg-linear-to-r from-brand-primary to-[#3BAF99] rounded-2xl p-6 sm:p-8 text-white shadow-sm">
+        
+        {/* 1. Gambar Latar Belakang dengan Transparansi Rendah */}
+        <img
+          src="/upnBuilding.webp"
+          alt="Background Decoration"
+          className="absolute inset-0 m-auto w-240 h-240 object-contain opacity-10 pointer-events-none select-none"
+        />
 
-        {/* Search Bar Form */}
-        <form method="GET" className="mt-6 flex flex-col sm:flex-row gap-2 max-w-xl">
-          <div className="relative flex-1">
-            <Search className="w-4 h-4 absolute left-3.5 top-3 text-slate-400" />
-            <input
-              type="text"
-              name="search"
-              defaultValue={search || ""}
-              placeholder="Cari nama fasilitas, gedung..."
-              className="w-full pl-10 pr-4 py-2 text-sm bg-white text-slate-900 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-green"
-            />
-          </div>
-          <Button type="submit" variant="custom" className="bg-brand-green sm:w-auto">
-            Cari
-          </Button>
-        </form>
+        {/* 2. Konten Utama (Wajib pakai relative z-10 agar posisinya berada di atas gambar) */}
+        <div className="relative z-10">
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">
+            Katalog Fasilitas Kampus
+          </h1>
+          <p className="text-teal-100 text-sm mt-1 max-w-2xl">
+            Temukan dan ajukan peminjaman ruang kelas, aula, laboratorium, dan lapangan dengan mudah secara transparan.
+          </p>
+
+          {/* Search Bar Form */}
+          <form method="GET" className="mt-6 flex flex-col sm:flex-row gap-2 max-w-xl">
+            <div className="relative flex-1">
+              <Search className="w-4 h-4 absolute left-3.5 top-3 text-slate-400" />
+              <input
+                type="text"
+                name="search"
+                defaultValue={search || ""}
+                placeholder="Cari nama fasilitas, gedung..."
+                className="w-full pl-10 pr-4 py-2 text-sm bg-white text-slate-900 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-green"
+              />
+            </div>
+            <Button type="submit" variant="custom" className="bg-brand-green sm:w-auto">
+              Cari
+            </Button>
+          </form>
+        </div>
+
       </div>
 
       {/* Filter Kategori */}
@@ -178,7 +189,7 @@ export default function CatalogPage({
   }>;
 }) {
   return (
-    <Suspense fallback={<Loading/>}>
+    <Suspense fallback={<Loading />}>
       <CatalogContent searchParams={searchParams} />
     </Suspense>
   );
