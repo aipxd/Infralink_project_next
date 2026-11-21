@@ -25,6 +25,8 @@ interface BookingFormProps {
   initialDate?: string;
   initialStartTime?: string;
   initialEndTime?: string;
+  minDate: string;
+  minDaysAhead: number;
 }
 
 export function BookingForm({
@@ -32,6 +34,8 @@ export function BookingForm({
   initialDate = "",
   initialStartTime = "",
   initialEndTime = "",
+  minDate,
+  minDaysAhead,
 }: BookingFormProps) {
   const router = useRouter();
   const [serverError, setServerError] = useState<string | null>(null);
@@ -120,7 +124,7 @@ export function BookingForm({
               type="date"
               {...register("bookingDate")}
               error={errors.bookingDate?.message}
-              helperText="Minimal H+1"
+              helperText={`Minimal ${minDaysAhead} hari sebelum kegiatan`}
             />
             <Input
               label="Jam Mulai (HH:mm)"

@@ -26,7 +26,8 @@ type BookingData = {
  */
 export function validateBookingRules(
   data: BookingData,
-  facility: Facility
+  facility: Facility,
+  minDaysAhead: number = 1
 ): BookingRuleError[] {
   const errors: BookingRuleError[] = [];
 
@@ -50,10 +51,10 @@ export function validateBookingRules(
   if (isDateInPast(data.bookingDate)) {
     errors.push({ field: "bookingDate", message: "Tanggal tidak boleh di masa lalu" });
   }
-  if (!isDateInAllowedRange(data.bookingDate)) {
+  if (!isDateInAllowedRange(data.bookingDate, minDaysAhead)) {
     errors.push({
       field: "bookingDate",
-      message: "Tanggal peminjaman minimal H+1 dan maksimal 90 hari ke depan",
+      message: `Pengajuan harus dibuat minimal ${minDaysAhead} hari dan maksimal 90 hari sebelum tanggal kegiatan.`,
     });
   }
 

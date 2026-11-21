@@ -52,11 +52,12 @@ export async function createBooking(formData: FormData) {
     if (!facility || !facility.isActive) {
       return { success: false, error: "Fasilitas tidak tersedia atau tidak aktif" };
     }
-
-    // Validasi aturan bisnis BR-05 sd BR-09
+    
+    const minDaysAhead = user.role === "ADMIN" ? 1 : 7;
     const ruleErrors = validateBookingRules(
       { bookingDate, startTime, endTime, participants },
-      facility
+      facility,
+      minDaysAhead
     );
 
     if (ruleErrors.length > 0) {

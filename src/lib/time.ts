@@ -114,3 +114,10 @@ export function isDateInAllowedRange(
 
   return !isBefore(date, minDate) && !isAfter(date, maxDate);
 }
+
+/**
+ * Tanggal (YYYY-MM-DD, WIB) N hari dari hari ini
+ */
+export function dateAheadWIB(daysAhead: number): string {
+  return format(addDays(startOfDay(nowWIB()), daysAhead), "yyyy-MM-dd");
+}
