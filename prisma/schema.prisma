@@ -159,3 +159,13 @@ model Attachment {
 
   @@map("attachments")
 }
+
+model InfoLink {
+  id        Int      @id @default(autoincrement())
+  title     String
+  url       String
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("info_links")
+}

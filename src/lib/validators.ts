@@ -92,6 +92,20 @@ export const rejectSchema = z.object({
   note: z.string().min(1, "Alasan penolakan wajib diisi"),
 });
 
+export const infoLinkSchema = z.object({
+  title: z
+    .string()
+    .trim()
+    .min(1, "Judul wajib diisi")
+    .max(150, "Judul maksimal 150 karakter"),
+  url: z
+    .string()
+    .trim()
+    .min(1, "Link wajib diisi")
+    .url("Link tidak valid, awali dengan https://")
+    .refine((v) => /^https?:\/\//i.test(v), "Link harus diawali http:// atau https://"),
+});
+
 // ========== Type exports ==========
 export type LoginInput = z.infer<typeof loginSchema>;
 export type RegisterInput = z.infer<typeof registerSchema>;
@@ -104,3 +118,4 @@ export type UpdateProfileInput = z.infer<typeof updateProfileSchema>;
 export type ChangePasswordInput = z.infer<typeof changePasswordSchema>;
 export type ApproveInput = z.infer<typeof approveSchema>;
 export type RejectInput = z.infer<typeof rejectSchema>;
+export type InfoLinkInput = z.infer<typeof infoLinkSchema>;

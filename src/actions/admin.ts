@@ -9,6 +9,7 @@ import {
   categorySchema,
   blockedSlotSchema,
   updateUserRoleSchema,
+  infoLinkSchema,
 } from "@/lib/validators";
 
 // ================= KATEGORI =================
@@ -40,6 +41,46 @@ export async function deleteCategory(id: number) {
     return { success: true };
   } catch (err: any) {
     return { success: false, error: err.message || "Gagal menghapus kategori" };
+  }
+}
+
+// ================= PUSAT INFORMASI =================
+export async function createInfoLink(formData: unknown) {
+  await requireRole(["ADMIN"]);
+  const parsed = infoLinkSchema.safeParse(formData);
+  if (!parsed.success) return { success: false, error: parsed.error.errors[0]?.message };
+
+  try {
+    await prisma.infoLink.create({ data: parsed.data });
+    revalidatePath("/informasi");
+    return { success: true };
+  } catch (err: any) {
+    return { success: false, error: err.message || "Gagal menambah data" };
+  }
+}
+
+export async function updateInfoLink(id: number, formData: unknown) {
+  await requireRole(["ADMIN"]);
+  const parsed = infoLinkSchema.safeParse(formData);
+  if (!parsed.success) return { success: false, error: parsed.error.errors[0]?.message };
+
+  try {
+    await prisma.infoLink.update({ where: { id }, data: parsed.data });
+    revalidatePath("/informasi");
+    return { success: true };
+  } catch (err: any) {
+    return { success: false, error: err.message || "Gagal mengubah data" };
+  }
+}
+
+export async function deleteInfoLink(id: number) {
+  await requireRole(["ADMIN"]);
+  try {
+    await prisma.infoLink.delete({ where: { id } });
+    revalidatePath("/informasi");
+    return { success: true };
+  } catch (err: any) {
+    return { success: false, error: err.message || "Gagal menghapus data" };
   }
 }
 

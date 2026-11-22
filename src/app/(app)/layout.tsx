@@ -15,6 +15,7 @@ import {
   User,
   LogOut,
   Menu,
+  BookOpen,
   X,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -32,7 +33,10 @@ export default function AppLayout({
   const role = session?.user?.role;
 
   const navigation = [
-    { name: "Katalog Fasilitas", href: "/", icon: Building2, show: true },
+    { name: "Katalog Fasilitas", 
+      href: "/", 
+      icon: Building2, 
+      show: true },
     {
       name: "Peminjaman Saya",
       href: "/bookings/mine",
@@ -69,7 +73,18 @@ export default function AppLayout({
       icon: Users,
       show: role === "ADMIN",
     },
-    { name: "Profil Akun", href: "/profile", icon: User, show: true },
+    {
+      name: "Pusat Informasi",
+      href: "/informasi",
+      icon: BookOpen,
+      show: true,
+    },
+    { 
+      name: "Profil Akun", 
+      href: "/profile", 
+      icon: User, 
+      show: true 
+    },
   ];
 
   return (
@@ -127,7 +142,7 @@ export default function AppLayout({
                   onClick={() => setMobileMenuOpen(false)}
                   className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors ${
                     isActive
-                      ? "bg-linear-to-r from-brand-primary to-brand-green text-white font-semibold"
+                      ? "bg-linear-to-r from-brand-primary to-[#5BC37E] text-white font-semibold"
                       : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
                   }`}
                 >

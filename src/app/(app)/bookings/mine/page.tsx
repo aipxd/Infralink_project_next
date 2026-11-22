@@ -43,7 +43,7 @@ export default async function MyBookingsPage({
       </div>
 
       {/* Filter Tabs */}
-      <div className="flex gap-2 pb-2 overflow-x-auto flex-nowrap pt-1 px-0 sm:mx-0 sm:px-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden pl-1">
+      <div className="flex gap-2 pb-2 overflow-x-auto flex-nowrap pt-1 px-0 sm:mx-0 sm:px-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:pl-1">
         <Link href="/bookings/mine">
           <Button variant={!status ? "primary" : "outline"} size="sm">
             Semua
