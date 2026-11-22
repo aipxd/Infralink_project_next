@@ -90,16 +90,24 @@ async function CatalogContent({
 
       </div>
 
-      {/* Filter Kategori */}
-      <div className="flex items-center gap-2 pb-2">
-        <Link href="/">
-          <Button variant={!catId ? "primary" : "outline"} size="sm">
+      {/* Filter Kategori (bisa digeser ke samping) */}
+      <div className="flex items-center gap-2 pb-2 overflow-x-auto flex-nowrap pt-1 -mx-4 px-4 sm:mx-0 sm:px-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:pl-1">
+        <Link href="/" className="shrink-0">
+          <Button
+            variant={!catId ? "primary" : "outline"}
+            size="sm"
+            className="whitespace-nowrap"
+          >
             Semua Kategori
           </Button>
         </Link>
         {categories.map((c) => (
-          <Link key={c.id} href={`/?categoryId=${c.id}`}>
-            <Button variant={catId === c.id ? "primary" : "outline"} size="sm">
+          <Link key={c.id} href={`/?categoryId=${c.id}`} className="shrink-0">
+            <Button
+              variant={catId === c.id ? "primary" : "outline"}
+              size="sm"
+              className="whitespace-nowrap"
+            >
               {c.name}
             </Button>
           </Link>

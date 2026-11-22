@@ -55,7 +55,7 @@ export default function ProfilePage() {
     setLoadingProfile(false);
 
     if (res.success) {
-      setProfileMsg({ type: "success", text: "Profil berhasil diperbarui" });
+      setProfileMsg({ type: "success", text: "Profil berhasil diperbarui, login ulang untuk update tampilan" });
       updateSession();
     } else {
       setProfileMsg({ type: "error", text: res.error || "Gagal memperbarui profil" });
