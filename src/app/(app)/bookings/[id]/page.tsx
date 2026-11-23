@@ -186,7 +186,8 @@ export default async function BookingDetailPage({
               )}
             </CardContent>
           </Card>
-
+          
+          {/* Upload Report */}
           {showReport && (
             <ReportSection 
               bookingId={booking.id}
