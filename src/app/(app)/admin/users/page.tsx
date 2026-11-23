@@ -1,9 +1,8 @@
 import { prisma } from "@/lib/db";
 import { requireRole } from "@/lib/rbac";
-import { Card, CardHeader, CardContent } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Table, TableHead, TableHeader, TableBody, TableRow, TableCell } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { updateUserRole, toggleUserActive } from "@/actions/admin";
 
 export default async function AdminUsersPage() {
@@ -33,10 +32,10 @@ export default async function AdminUsersPage() {
       </div>
 
       <Card>
-        <CardContent className="p-0">
+        <CardContent>
           <Table>
             <TableHead>
-              <TableRow className="text-center">
+              <TableRow className="text-center bg-brand-primary text-white">
                 <TableHeader>Pengguna</TableHeader>
                 <TableHeader>NIM / NIP</TableHeader>
                 <TableHeader>Unit / Ormawa</TableHeader>
@@ -55,7 +54,7 @@ export default async function AdminUsersPage() {
                   <TableCell className="text-xs">{u.identityNumber || "-"}</TableCell>
                   <TableCell className="text-xs">{u.unitName || "-"}</TableCell>
                   <TableCell>
-                    <span className={`text-xs font-semibold text-white px-2 rounded-2xl ${u.role === "PEMOHON"
+                    <span className={`text-[11px] font-semibold text-white px-2 rounded-2xl ${u.role === "PEMOHON"
                       ? "bg-emerald-600" : u.role === "APPROVER"
                       ? "bg-sky-600" : u.role === "ADMIN"
                       ? "bg-amber-500" : "bg-gray-200" 
@@ -64,9 +63,9 @@ export default async function AdminUsersPage() {
                       {u.role} 
                     </span>
                   </TableCell>
-                  <TableCell className="lg:min-w-25">
+                  <TableCell className="lg:min-w-23">
                     <span
-                      className={`inline-block w-2 h-2 rounded-full mr-2 ${
+                      className={`inline-block w-2 h-2 rounded-full mr-1 ${
                         u.isActive ? "bg-emerald-500" : "bg-rose-500"
                       }`}
                     />
@@ -78,7 +77,7 @@ export default async function AdminUsersPage() {
                     <div className="flex items-center justify-end gap-2">
                       {/* Ganti Role */}
                       <form action={handleRoleChange.bind(null, u.id, u.role === "PEMOHON" ? "APPROVER" : u.role === "APPROVER" ? "ADMIN" : "PEMOHON")}>
-                        <Button type="submit" variant="outline" size="sm" className="text-xs">
+                        <Button type="submit" variant="outline" size="sm" className="text-[11px]">
                           Ubah ke {u.role === "PEMOHON" ? "APPROVER" : u.role === "APPROVER" ? "ADMIN" : "PEMOHON"}
                         </Button>
                       </form>
@@ -89,7 +88,7 @@ export default async function AdminUsersPage() {
                           type="submit"
                           variant="custom"
                           size="sm"
-                          className={`min-w-25 text-xs ${u.isActive
+                          className={`max-w-19 text-xs ${u.isActive
                             ? "text-white bg-red-500 hover:bg-red-800"
                             : "text-black ring ring-black/20"
                           }`}

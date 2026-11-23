@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { FileText, ExternalLink } from "lucide-react";
+import { FileText, ExternalLink, CirclePlus } from "lucide-react";
 import { infoLinkSchema, InfoLinkInput } from "@/lib/validators";
 import { createInfoLink, updateInfoLink, deleteInfoLink } from "@/actions/admin";
 import { Card, CardHeader, CardContent } from "@/components/ui/card";
@@ -121,6 +121,7 @@ export function InfoLinks({
                 setEditingId(null);
               }}
             >
+              <CirclePlus className="w-5 h-5 mr-1"/>
               Tambah
             </Button>
           ) : undefined

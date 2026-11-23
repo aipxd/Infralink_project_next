@@ -4,7 +4,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { Calendar, Clock, MapPin } from "lucide-react";
+import { Calendar, CirclePlus, Clock, MapPin } from "lucide-react";
 import { formatDateID } from "@/lib/time";
 
 export default async function MyBookingsPage({
@@ -38,7 +38,10 @@ export default async function MyBookingsPage({
           </p>
         </div>
         <Link href="/">
-          <Button>Ajukan Baru</Button>
+          <Button>
+            <CirclePlus className="text-white w-5 mr-2"/>
+            Ajukan Baru
+          </Button>
         </Link>
       </div>
 

@@ -34,7 +34,6 @@ export function BookingForm({
   initialDate = "",
   initialStartTime = "",
   initialEndTime = "",
-  minDate,
   minDaysAhead,
 }: BookingFormProps) {
   const router = useRouter();

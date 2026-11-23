@@ -1,6 +1,5 @@
 import { Facility } from "@prisma/client";
 import {
-  timeToMinutes,
   durationMinutes,
   isWithinOperatingHours,
   isDateInPast,

@@ -41,7 +41,7 @@ export default async function AdminFacilitiesPage() {
         <CardContent className="p-0">
           <Table>
             <TableHead>
-              <TableRow className="bg-linear-to-r from-brand-primary to-brand-green text-white">
+              <TableRow className="bg-brand-primary text-white">
                 <TableHeader className="text-center">Nama Fasilitas</TableHeader>
                 <TableHeader className="text-center">Kategori</TableHeader>
                 <TableHeader className="text-center">Gedung / Lokasi</TableHeader>

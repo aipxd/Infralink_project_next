@@ -21,7 +21,7 @@ export function TableBody({ children }: { children: React.ReactNode }) {
 }
 
 export function TableRow({ children, className = "" }: { children: React.ReactNode; className?: string }) {
-  return <tr className={`hover:bg-slate-50/70 transition-colors ${className}`}>{children}</tr>;
+  return <tr className={`${className}`}>{children}</tr>;
 }
 
 export function TableCell({
