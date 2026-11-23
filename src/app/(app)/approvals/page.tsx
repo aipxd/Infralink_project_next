@@ -193,7 +193,7 @@ async function HistoryList({ fid, pageNum }: { fid?: number; pageNum: number }) 
           const hasReport = b.attachments.length > 0;
           const dueStatus = reportDueStatus(b.bookingDate, b.endTime);
           const needsReport =
-            b.status === "DISETUJUI" && !hasReport && dueStatus !== "BELUM_SELESAI";
+            b.status === "DISETUJUI" && !hasReport && dueStatus !== "BELUM SELESAI";
 
           return (
             <Card
