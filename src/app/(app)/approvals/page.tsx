@@ -4,7 +4,7 @@ import { requireRole } from "@/lib/rbac";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { ApprovalActionButtons } from "@/components/approval/action-buttons";
-import { formatDateID } from "@/lib/time";
+import { formatDateID, reportDueStatus, type ReportDueStatus } from "@/lib/time";
 import { Calendar, Clock, MapPin, Users, UserCheck } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
@@ -110,6 +110,39 @@ async function QueueList({ fid }: { fid?: number }) {
   );
 }
 
+function ReportChip({
+  hasReport,
+  dueStatus,
+}: {
+  hasReport: boolean;
+  dueStatus: ReportDueStatus;
+}) {
+  const base = "text-xs font-medium px-2.5 py-1 rounded-full border";
+
+  if (hasReport) {
+    return (
+      <span className={`${base} bg-emerald-50 text-emerald-700 border-emerald-200`}>
+        Sudah dilaporkan
+      </span>
+    );
+  }
+  if (dueStatus === "MENUNGGU") {
+    return (
+      <span className={`${base} bg-amber-50 text-amber-700 border-amber-200`}>
+        Menunggu laporan
+      </span>
+    );
+  }
+  if (dueStatus === "TERLAMBAT") {
+    return (
+      <span className={`${base} bg-red-50 text-red-700 border-red-200`}>
+        Terlambat
+      </span>
+    );
+  }
+  return null; // kegiatan belum selesai
+}
+
 // ================= TAB RIWAYAT =================
 async function HistoryList({ fid, pageNum }: { fid?: number; pageNum: number }) {
   const where: Prisma.BookingWhereInput = {
@@ -120,7 +153,15 @@ async function HistoryList({ fid, pageNum }: { fid?: number; pageNum: number }) 
   const [items, total] = await Promise.all([
     prisma.booking.findMany({
       where,
-      include: { facility: true, user: true, decidedBy: true },
+      include: {
+        facility: true,
+        user: true,
+        decidedBy: true,
+        attachments: {
+          where: { kind: "LAPORAN_PENGGUNAAN" },
+          select: { id: true },
+        },
+      },
       orderBy: [
         { decidedAt: { sort: "desc", nulls: "last" } },
         { updatedAt: "desc" },
@@ -148,70 +189,80 @@ async function HistoryList({ fid, pageNum }: { fid?: number; pageNum: number }) 
       <p className="text-xs text-slate-500">Total: {total} keputusan</p>
 
       <div className="grid grid-cols-1 gap-4">
-        {items.map((b) => (
-          <Card
-            key={b.id}
-            className={`border-l-4 ${
-              b.status === "DISETUJUI" ? "border-l-emerald-500" : "border-l-red-500"
-            }`}
-          >
-            <CardContent className="p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-              <div className="space-y-2 flex-1 min-w-0">
-                <div className="flex flex-wrap items-center gap-2">
-                  <Badge status={b.status} />
-                  <span className="text-xs text-slate-400">
-                    Diajukan oleh {b.user.name} ({b.user.unitName || "Mahasiswa"})
-                  </span>
-                </div>
-                <h3 className="text-base font-bold text-slate-900">{b.eventName}</h3>
+        {items.map((b) => {
+          const hasReport = b.attachments.length > 0;
+          const dueStatus = reportDueStatus(b.bookingDate, b.endTime);
+          const needsReport =
+            b.status === "DISETUJUI" && !hasReport && dueStatus !== "BELUM_SELESAI";
 
-                <div className="flex flex-wrap items-center gap-4 text-xs text-slate-500 pt-1">
-                  <div className="flex items-center gap-1.5">
-                    <MapPin className="w-3.5 h-3.5 text-slate-400" />
-                    <span>{b.facility.name}</span>
-                  </div>
-                  <div className="flex items-center gap-1.5">
-                    <Calendar className="w-3.5 h-3.5 text-slate-400" />
-                    <span>{formatDateID(b.bookingDate)}</span>
-                  </div>
-                  <div className="flex items-center gap-1.5">
-                    <Clock className="w-3.5 h-3.5 text-slate-400" />
-                    <span>
-                      {b.startTime} - {b.endTime} WIB
+          return (
+            <Card
+              key={b.id}
+              className={`border-l-4 ${
+                b.status === "DISETUJUI" ? "border-l-emerald-500" : "border-l-red-500"
+              }`}
+            >
+              <CardContent className="p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div className="space-y-2 flex-1 min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Badge status={b.status} />
+                    {b.status === "DISETUJUI" && (
+                      <ReportChip hasReport={hasReport} dueStatus={dueStatus} />
+                    )}
+                    <span className="text-xs text-slate-400">
+                      Diajukan oleh {b.user.name} ({b.user.unitName || "Mahasiswa"})
                     </span>
                   </div>
-                  <div className="flex items-center gap-1.5">
-                    <Users className="w-3.5 h-3.5 text-slate-400" />
-                    <span>{b.participants} peserta</span>
+                  <h3 className="text-base font-bold text-slate-900">{b.eventName}</h3>
+
+                  <div className="flex flex-wrap items-center gap-4 text-xs text-slate-500 pt-1">
+                    <div className="flex items-center gap-1.5">
+                      <MapPin className="w-3.5 h-3.5 text-slate-400" />
+                      <span>{b.facility.name}</span>
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      <Calendar className="w-3.5 h-3.5 text-slate-400" />
+                      <span>{formatDateID(b.bookingDate)}</span>
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      <Clock className="w-3.5 h-3.5 text-slate-400" />
+                      <span>
+                        {b.startTime} - {b.endTime} WIB
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      <Users className="w-3.5 h-3.5 text-slate-400" />
+                      <span>{b.participants} peserta</span>
+                    </div>
                   </div>
+
+                  <div className="flex items-center gap-1.5 text-xs text-slate-500">
+                    <UserCheck className="w-3.5 h-3.5 text-slate-400" />
+                    <span>
+                      {b.status === "DISETUJUI" ? "Disetujui" : "Ditolak"} oleh{" "}
+                      {b.decidedBy?.name ?? "-"}
+                      {b.decidedAt && ` • ${formatDecidedAt(b.decidedAt)}`}
+                    </span>
+                  </div>
+
+                  {b.decisionNote && (
+                    <p className="text-xs text-slate-600 bg-slate-50 border border-slate-100 rounded-md p-2">
+                      Catatan: {b.decisionNote}
+                    </p>
+                  )}
                 </div>
 
-                <div className="flex items-center gap-1.5 text-xs text-slate-500">
-                  <UserCheck className="w-3.5 h-3.5 text-slate-400" />
-                  <span>
-                    {b.status === "DISETUJUI" ? "Disetujui" : "Ditolak"} oleh{" "}
-                    {b.decidedBy?.name ?? "-"}
-                    {b.decidedAt && ` • ${formatDecidedAt(b.decidedAt)}`}
-                  </span>
+                <div className="shrink-0">
+                  <Link href={`/bookings/${b.id}`}>
+                    <Button variant={needsReport ? "primary" : "outline"} size="sm">
+                      {needsReport ? "Unggah Laporan" : "Detail"}
+                    </Button>
+                  </Link>
                 </div>
-
-                {b.decisionNote && (
-                  <p className="text-xs text-slate-600 bg-slate-50 border border-slate-100 rounded-md p-2">
-                    Catatan: {b.decisionNote}
-                  </p>
-                )}
-              </div>
-
-              <div className="shrink-0">
-                <Link href={`/bookings/${b.id}`}>
-                  <Button variant="outline" size="sm">
-                    Detail
-                  </Button>
-                </Link>
-              </div>
-            </CardContent>
-          </Card>
-        ))}
+              </CardContent>
+            </Card>
+          );
+        })}
       </div>
 
       {totalPages > 1 && (

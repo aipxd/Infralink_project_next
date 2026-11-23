@@ -6,7 +6,7 @@ import { Card, CardHeader, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Alert } from "@/components/ui/alert";
-import { formatDateID } from "@/lib/time";
+import { formatDateID, reportDueStatus, reportDeadline } from "@/lib/time";
 import { cancelBooking } from "@/actions/booking";
 import {
   Calendar,
@@ -15,9 +15,10 @@ import {
   Users,
   Phone,
   FileText,
-  UserCheck,
   ArrowLeft,
 } from "lucide-react";
+import { canViewAttachment } from "@/lib/attachment-access";
+import { ReportSection } from "@/components/booking/report-section";
 
 export default async function BookingDetailPage({
   params,
@@ -58,6 +59,19 @@ export default async function BookingDetailPage({
     "use server";
     await cancelBooking(bookingId);
   };
+
+  const document = booking.attachments.filter(
+    (a) => 
+      a.kind !== "LAPORAN_PENGGUNAAN" && 
+      canViewAttachment({ kind: a.kind, role: user.role, isOwner})
+  );
+
+  const report = booking.attachments.find((a) => a.kind === "LAPORAN_PENGGUNAAN") ?? null;
+  const showReport = isStaff && booking.status === "DISETUJUI";
+  const dueStatus = reportDueStatus(booking.bookingDate, booking.endTime);
+  const deadlineLabel = reportDeadline(booking.bookingDate, booking.endTime).toLocaleDateString(
+    "id-ID", { timeZone: "Asia/Jakarta", day: "numeric", month: "long", year: "numeric" }
+  );
 
   return (
     <div className="max-w-4xl mx-auto space-y-6">
@@ -142,13 +156,13 @@ export default async function BookingDetailPage({
                 </div>
               </div>
 
-              {booking.attachments.length > 0 && (
+              {document.length > 0 && (
                 <div className="pt-2">
                   <h4 className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">
                     Dokumen Lampiran
                   </h4>
                   <div className="space-y-2">
-                    {booking.attachments.map((a) => (
+                    {document.map((a) => (
                       <div
                         key={a.id}
                         className="flex items-center justify-between p-3 rounded-lg bg-slate-50 border border-slate-100"
@@ -162,7 +176,7 @@ export default async function BookingDetailPage({
                         </div>
                         <a 
                           href={`/api/attachments/${a.id}`} 
-                          className="text-xs font-semibold text-[var(--color-brand-primary)] hover:underline shrink-0 ml-3">
+                          className="text-xs font-semibold text-brand-primary hover:underline shrink-0 ml-3">
                           Unduh
                         </a>
                       </div>
@@ -173,6 +187,18 @@ export default async function BookingDetailPage({
             </CardContent>
           </Card>
 
+          {showReport && (
+            <ReportSection 
+              bookingId={booking.id}
+              report={report
+                ? { id: report.id, fileName: report.fileName, fileSize: report.fileSize }
+                : null 
+              }
+              dueStatus={dueStatus}
+              deadlineLabel={deadlineLabel}
+            />
+          )}
+
           {/* Riwayat Log Status (FR-41, FR-53) */}
           <Card>
             <CardHeader title="Riwayat Status" subtitle="Catatan dan audit alur peminjaman" />
@@ -181,7 +207,7 @@ export default async function BookingDetailPage({
                 {booking.statusLogs.map((log, idx) => (
                   <div key={log.id} className="flex gap-3 text-sm">
                     <div className="flex flex-col items-center">
-                      <div className="w-2.5 h-2.5 rounded-full bg-[var(--color-brand-primary)] mt-1.5" />
+                      <div className="w-2.5 h-2.5 rounded-full bg-brand-primary mt-1.5" />
                       {idx !== booking.statusLogs.length - 1 && (
                         <div className="w-0.5 flex-1 bg-slate-200 my-1" />
                       )}

@@ -21,6 +21,12 @@ enum BookingStatus {
   DIBATALKAN
 }
 
+enum AttachmentKind {
+  SURAT_PERMOHONAN
+  SURAT_PERSETUJUAN
+  LAPORAN_PENGGUNAAN
+}
+
 model User {
   id             Int      @id @default(autoincrement())
   name           String
@@ -153,6 +159,7 @@ model Attachment {
   filePath   String   @map("file_path")
   mimeType   String   @map("mime_type")
   fileSize   Int      @map("file_size")
+  kind AttachmentKind @default(SURAT_PERMOHONAN)
   uploadedAt DateTime @default(now()) @map("uploaded_at")
 
   booking Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)

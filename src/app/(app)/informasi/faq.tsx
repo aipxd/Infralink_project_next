@@ -18,7 +18,7 @@ const faqs: { question: string; answer: string }[] = [
   {
     question: "Dokumen apa yang harus dilampirkan?",
     answer:
-      "Surat permohonan peminjaman (surat pengantar) yang sudah diisi lengkap sesuai template fakultas. Format file PDF, JPG, atau PNG dengan ukuran maksimal 5 MB. Template surat dapat diunduh di bagian Template Surat pada halaman ini.",
+      "Surat permohonan peminjaman (surat pengantar) yang sudah diisi lengkap sesuai template fakultas. Format file PDF, JPG, atau PNG dengan ukuran maksimal 4 MB. Template surat dapat diunduh di bagian Template Surat pada halaman ini.",
   },
   {
     question: "Apa arti status pengajuan?",

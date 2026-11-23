@@ -90,8 +90,8 @@ export function BookingForm({
     setFileError(null);
     setAttachment(null);
     if (!file) return;
-    if (file.size > 5 * 1024 * 1024) {
-      setFileError("Ukuran dokumen pendukung maksimal 5 MB!");
+    if (file.size > 4 * 1024 * 1024) {
+      setFileError("Ukuran dokumen pendukung maksimal 4 MB!");
       return;
     }
     if (!["application/pdf", "image/jpeg", "image/png"].includes(file.type)) {
@@ -176,7 +176,7 @@ export function BookingForm({
             accept=".pdf, .jpg, .jpeg, .png"
             onChange={handleFileChange}
             error={fileError ?? undefined}
-            helperText="Wajib diunggah. Format: PDF, JPG, atau PNG (maksimal 5 MB)."
+            helperText="Wajib diunggah. Format: PDF, JPG, atau PNG (maksimal 4 MB)."
           />
 
           <div className="pt-2 flex justify-end gap-3">

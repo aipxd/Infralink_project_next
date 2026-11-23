@@ -1,5 +1,5 @@
-import { format, parse, addMinutes, differenceInMinutes, isAfter, isBefore, startOfDay, addDays } from "date-fns";
-import { toZonedTime } from "date-fns-tz";
+import { format, parse, isAfter, isBefore, startOfDay, addDays } from "date-fns";
+import { toZonedTime, fromZonedTime } from "date-fns-tz";
 
 const TIMEZONE = "Asia/Jakarta";
 
@@ -120,4 +120,28 @@ export function isDateInAllowedRange(
  */
 export function dateAheadWIB(daysAhead: number): string {
   return format(addDays(startOfDay(nowWIB()), daysAhead), "yyyy-MM-dd");
+}
+
+// === LAPORAN PENGGUNAAN FASILITAS ===
+export const REPORT_DEADLINE_DAYS = 7;
+
+/** Waktu selesai kegiatan (jam selesai dihitung WIB) */
+export const bookingEndsAt = (bookingDate: Date, endTime: string): Date => {
+  const dateStr = bookingDate.toISOString().slice(0, 10);
+  return fromZonedTime(`${dateStr}T${endTime}:00`, TIMEZONE);
+}
+
+// Tenggal laporan: 7 hari setelah acara selesai
+export const reportDeadline = (bookingDate: Date, endTime: string): Date => {
+  return new Date(
+    bookingEndsAt(bookingDate, endTime).getTime() + REPORT_DEADLINE_DAYS * 24 * 60 * 60 * 1000
+  );
+}
+
+export type ReportDueStatus = "BELUM SELESAI" | "MENUNGGU" | "TERLAMBAT";
+
+export const reportDueStatus = (bookingDate: Date, endTime: string): ReportDueStatus => {
+  const now = new Date();
+  if (now < bookingEndsAt(bookingDate, endTime)) return "BELUM SELESAI";
+  return now > reportDeadline(bookingDate, endTime) ? "TERLAMBAT" : "MENUNGGU";
 }

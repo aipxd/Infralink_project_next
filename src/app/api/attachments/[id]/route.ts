@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { requireAuth } from "@/lib/rbac";
 import { getAttachmentUrl } from "@/lib/storage";
+import { canViewAttachment } from "@/lib/attachment-access";
+
 
 export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   const user = await requireAuth();
@@ -16,9 +18,9 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   if (!attachment) return new NextResponse("File lampiran tidak ditemukan.", { status: 404 });
 
   const isOwner = attachment.booking.userId === user.id;
-  const isStaff = user.role === "APPROVER" || user.role === "ADMIN";
-  if (!isOwner && !isStaff)
+  if (!canViewAttachment({ kind: attachment.kind, role: user.role, isOwner })) {
     return new NextResponse("Anda tidak memiliki hak untuk mengunduh dokumen ini.", { status: 403 });
+  }
 
   const url = await getAttachmentUrl(attachment.filePath, attachment.fileName);
   return NextResponse.redirect(url);

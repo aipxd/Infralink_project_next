@@ -34,25 +34,29 @@ export async function uploadFacilityPhoto(
   return data.publicUrl;
 }
 
+const MAX_ATTACHMENT_SIZE = 4 * 1024 * 1024;
+const ALLOWED_ATTACHMENT_TYPES = ["application/pdf", "image/jpeg", "image/png"];
+
 /**
- * Upload a booking attachment (private bucket)
+ * Upload dokumen pengajuan (bucket privat).
+ * folder (opsional) memisahkan jenis dokumen, misalnya "laporan" atau "persetujuan".
+ * Tanpa folder = surat permohonan pemohon (perilaku lama).
  */
 export async function uploadAttachment(
   file: File,
-  bookingId: number
+  bookingId: number,
+  folder?: string
 ): Promise<{ filePath: string; fileName: string; mimeType: string; fileSize: number }> {
-  const MAX_SIZE = 5 * 1024 * 1024; // 5 MB
-  const ALLOWED_TYPES = ["application/pdf", "image/jpeg", "image/png"];
-
-  if (file.size > MAX_SIZE) {
-    throw new Error("Ukuran file maksimal 5 MB");
+  if (file.size > MAX_ATTACHMENT_SIZE) {
+    throw new Error("Ukuran file maksimal 4 MB");
   }
-  if (!ALLOWED_TYPES.includes(file.type)) {
+  if (!ALLOWED_ATTACHMENT_TYPES.includes(file.type)) {
     throw new Error("Tipe file harus PDF, JPG, atau PNG");
   }
 
-  const ext = file.name.split(".").pop();
-  const fileName = `booking-${bookingId}/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
+  const ext = file.name.split(".").pop(); 
+  const dir = folder ? `booking-${bookingId}/${folder}` : `booking-${bookingId}`;
+  const fileName = `${dir}/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
 
   const { error } = await supabase.storage
     .from(ATTACHMENTS_BUCKET)
